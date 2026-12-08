@@ -178,65 +178,42 @@ def build_pulse(db_path=None, write_artifacts: bool = True, fast_ci: bool = Fals
 
     # Issue 6: Holdouts ONLY apply to customer (`churn`) & car (`dts`) cards; NEVER store (`benchmark`) or compliance (`fni`)
     actions = []
-    if store_rc:
+    for r in bm["root_causes"]:
+        is_sales = r["kpi"] in ("lead_response_min", "close_rate")
+        has_rupees = bool(r.get("rupee_gap_per_month") and r["rupee_gap_per_month"] >= 1000)
         actions.append({
             "module": "benchmark",
-            "ref": store_rc["id"],
-            "persona": "Sales manager",
-            "title": store_rc["short"],
-            "text": store_rc["action"],
-            "why": store_rc["reasons"][0],
-            "rupees": store_rc["rupee_gap_per_month"],
-            "rupee_unit": "/ month (estimate)",
+            "ref": r["id"],
+            "persona": "Sales manager" if is_sales else "Service manager",
+            "title": r["short"],
+            "text": r["action"],
+            "why": r["reasons"][0],
+            "rupees": r["rupee_gap_per_month"] if has_rupees else None,
+            "rupee_unit": "/mo" if has_rupees else "service risk",
             "proof_tier": "Estimate",
-            "owner": store_rc["owner"],
-            "stage": stage_for(store_rc["id"]),
+            "owner": r["owner"],
+            "stage": stage_for(r["id"]),
             "holdout_eligible": False,
             "holdout_withheld": False,
-            "risk": False,
-            "evidence_summary": {
-                "method": store_rc["evidence"]["method"],
-                "store_response_min": store_rc["evidence"]["store_response_min"],
-                "peer_response_min": store_rc["evidence"]["peer_response_min"],
-                "unlogged_pct": store_rc["evidence"]["unlogged_pct"],
-            },
+            "risk": not has_rupees,
+            "evidence_summary": r["evidence"],
         })
-    for r in bm["root_causes"]:
-        if r is not store_rc:
-            actions.append({
-                "module": "benchmark",
-                "ref": r["id"],
-                "persona": "Service manager",
-                "title": r["short"],
-                "text": r["action"],
-                "why": r["reasons"][0],
-                "rupees": r["rupee_gap_per_month"],
-                "rupee_unit": "/ month",
-                "proof_tier": "Estimate",
-                "owner": r["owner"],
-                "stage": stage_for(r["id"]),
-                "holdout_eligible": False,
-                "holdout_withheld": False,
-                "risk": False,
-                "evidence_summary": r["evidence"],
-            })
     actions.append({
         "module": "churn",
         "ref": "call-list",
         "persona": "Service advisor",
-        "title": f"Call {min(25, len(ch['call_list']))} consented persuadables (vs losing {inr(abs(ch_val['blanket_net_km_per_month']))}/mo blanket)",
-        "text": "Deliver free 30-point check + 15% off labour voucher 14 days prior to service due date (next test: cheaper voucher).",
+        "title": f"Call {min(25, len(ch['call_list']))} owners likely to return if contacted",
+        "text": "Call due owners 14 days ahead with a 30-pt check + 15% labour off (next pilot: test lighter voucher).",
         "why": (
-            f"Top-30% lift (+{ch['pilot']['lift_top30_by_model_pts']:.1f} pts, 95% CI +{ch['pilot']['lift_top30_ci_low_pts']:.0f} to +{ch['pilot']['lift_top30_ci_high_pts']:.0f}) is proven; "
-            f"{ch['model']['suppressed_total']} owners suppressed for no consent/complaints."
+            f"Holdout pilot lifted top-30% returns by {ch['pilot']['lift_top30_by_model_pts']:.0f} pts; blanket vouchers lose {inr(abs(ch_val['blanket_net_km_per_month']))}/mo."
         ),
         "rupees": ch_val["targeted_value_per_month"],
-        "rupee_unit": "/ mo KM-decayed (CI crosses 0)",
+        "rupee_unit": "/mo",
         "proof_tier": "Lift: Proven · ₹: Estimate",
         "owner": "Service advisor",
         "stage": stage_for("call-list"),
         "holdout_eligible": True,
-        "holdout_withheld": False,  # unit-level 20% holdout operates per customer ID in call_list
+        "holdout_withheld": False,
         "risk": False,
         "evidence_summary": {
             "auc": ch["model"]["auc"],
@@ -251,11 +228,11 @@ def build_pulse(db_path=None, write_artifacts: bool = True, fast_ci: bool = Fals
         "module": "dts",
         "ref": "lot",
         "persona": "Used-car manager",
-        "title": f"Fix {dts_lot['flagged']} overdue used listings",
-        "text": f"Prioritise {top_store['store']} ({inr(top_store['cost_at_risk_per_car'])}/car, {top_store['flagged_share']:.0f}% overdue); fix photos, interior shots & pricing.",
-        "why": f"Cars past best-practice total turn & >=3 excess remaining days ({inr(dts_lot['holding_cost_flagged_per_day'])}/day burn).",
+        "title": f"Update {dts_lot['flagged']} overdue used listings",
+        "text": f"Start with {top_store['store']} ({inr(top_store['cost_at_risk_per_car'])}/car); refresh photos, add interior shots & align pricing.",
+        "why": f"Already past expected sell time; costing {inr(dts_lot['holding_cost_flagged_per_day'])}/day on today's lot.",
         "rupees": dts_lot["cost_at_risk"],
-        "rupee_unit": "one-time on today's lot",
+        "rupee_unit": "once",
         "proof_tier": "Estimate",
         "owner": "Used-car manager",
         "stage": stage_for("lot"),
@@ -271,15 +248,16 @@ def build_pulse(db_path=None, write_artifacts: bool = True, fast_ci: bool = Fals
         },
     })
     for c in fa["cards"]:
+        adv_obj = next((x for x in fa["advisors"] if x["advisor_id"] == c["advisor_id"]), {})
         actions.append({
             "module": "fni",
             "ref": c["id"],
             "persona": "F&I compliance lead",
-            "title": c["title"],
+            "title": f"Review {adv_obj.get('name', c['advisor_id'])} · Store {adv_obj.get('store_id', '')}",
             "text": c["action"],
             "why": c["reasons"][0],
             "rupees": None,
-            "rupee_unit": "compliance review (never held out)",
+            "rupee_unit": "conduct review",
             "proof_tier": "Exposure",
             "owner": c["owner"],
             "stage": stage_for(c["id"]),

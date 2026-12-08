@@ -1,4 +1,4 @@
-// Formatting, Mint/Indigo weather-chart scale, UUID feedback, and in-browser LogNormal AFT conditional survival predictor.
+// Formatting, UUID feedback, card lifecycle, and LogNormal AFT survival predictor.
 
 export function inr(x, short = true) {
   if (x === null || x === undefined || Number.isNaN(x)) return "—";
@@ -9,12 +9,25 @@ export function inr(x, short = true) {
   return `${sign}₹${Math.round(v).toLocaleString("en-IN")}`;
 }
 
+export function fmtMoneyUnit(x, rupeeUnit = "/mo") {
+  if (x === null || x === undefined || Number.isNaN(x)) return null;
+  const suffix = rupeeUnit === "once" || rupeeUnit === "one-time on today's lot" ? " once" : "/mo";
+  return `${inr(x, true)}${suffix}`;
+}
+
 export const pct = (v, d = 0) => `${Number(v).toFixed(d)}%`;
 
+export function fmtQ(q) {
+  if (q === null || q === undefined || Number.isNaN(q)) return "—";
+  const n = Number(q);
+  if (n < 0.001) return "q < 0.001";
+  return `q = ${n.toFixed(3)}`;
+}
+
 export function fmtKpi(kpi, v) {
-  if (v === null || v === undefined) return "—";
+  if (!kpi || v === null || v === undefined) return "—";
   switch (kpi.unit) {
-    case "%": return `${v.toFixed(1)}%`;
+    case "%": return `${Number(v).toFixed(1)}%`;
     case "min": return `${Math.round(v)} min`;
     case "/100": return `${Math.round(v)}`;
     case "₹": return inr(v);
@@ -22,22 +35,10 @@ export function fmtKpi(kpi, v) {
   }
 }
 
-export const SCALE = [
-  { key: "much-better", label: "Well ahead", color: "#00C4B4", ink: "#10302D", border: "#00C4B4" },
-  { key: "better", label: "Ahead", color: "#DFF5F2", ink: "#00574F", border: "#00C4B4" },
-  { key: "normal", label: "In line", color: "#EAEEFF", ink: "#2F3F94", border: "#7B9CFF" },
-  { key: "worse", label: "Behind", color: "#7B9CFF", ink: "#10213F", border: "#7B9CFF" },
-  { key: "much-worse", label: "Outlier", color: "#3E55C8", ink: "#FFFFFF", border: "#3E55C8" },
-  { key: "insuff", label: "Insufficient data", color: "#F1F5F4", ink: "#4C6864", border: "#9FB4B0", hatched: true },
-];
-
-export function binFor(severity, flagged, status) {
-  if (status === "insufficient_data") return SCALE[5];
-  if (flagged) return SCALE[4];
-  if (severity >= 1.2) return SCALE[3];
-  if (severity <= -2.5) return SCALE[0];
-  if (severity <= -1.2) return SCALE[1];
-  return SCALE[2];
+export function proofKindFor(proofTier, risk = false) {
+  if (risk || proofTier === "Exposure" || proofTier === "Risk" || proofTier === "Service risk") return "risk";
+  if (proofTier && proofTier.toLowerCase().includes("proven") && !proofTier.includes("Estimate")) return "proven";
+  return "estimate";
 }
 
 // Fast standard normal CDF (Abramowitz & Stegun 7.1.26 accuracy < 1.5e-7)
@@ -51,8 +52,7 @@ function normCdf(z) {
 
 /**
  * Evaluates XGBoost survival:aft trees exported by pipeline/days_to_sell.py.
- * Returns both total median predicted days AND conditional expected remaining days [P25, P75]
- * given `daysOnLot` already spent on lot (G15, G16).
+ * Returns total median predicted days AND conditional expected remaining days [P25, P75].
  */
 export function makePredictor(model) {
   const trees = model.trees.map((t) => {
@@ -105,7 +105,6 @@ export function makePredictor(model) {
   };
 }
 
-// Authenticated UUID feedback event logger (G24)
 export async function sendFeedback(card_id, outcome, reverts_event_id = null, note = null) {
   const rec = { card_id, outcome, reverts_event_id, note, ts: new Date().toLocaleString("en-IN") };
   try {

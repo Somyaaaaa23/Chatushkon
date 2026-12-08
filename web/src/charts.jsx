@@ -45,7 +45,7 @@ export function LineChart({ series, xTicks, xFmt = (x) => x, yFmt = (y) => y, yD
 
   const ends = series.filter((s) => s.label).map((s) => ({ s, y: Y(s.points[s.points.length - 1].y) }))
     .sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 18) ends[i].y = ends[i - 1].y + 18;
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 22) ends[i].y = ends[i - 1].y + 22;
 
   return (
     <div className="lc" ref={ref} style={{ height: h }} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
@@ -76,7 +76,7 @@ export function LineChart({ series, xTicks, xFmt = (x) => x, yFmt = (y) => y, yD
           />
         ))}
         {!narrow && ends.map(({ s, y }) => (
-          <text key={s.name} x={w - m.r + 8} y={y + 4} className="endlabel">{s.label}</text>
+          <text key={s.name} x={w - m.r + 8} y={y + 4} className="endlabel" fill={s.color}>{s.label}</text>
         ))}
         {hover !== null && (
           <g>
@@ -151,15 +151,15 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
   const isHi = (a) => highlight.includes(a.advisor_id);
   const dotColor = (a, side) => {
     const flag = side === "raw" ? a.flag_raw : a.flag_controlled;
-    return flag ? "#3E55C8" : "#7B9CFF";
+    return flag ? "#1F3A5F" : "#948E83";
   };
   return (
     <div className="slope" ref={ref} style={{ height: h }}>
       <svg width={w} height={h} role="img" aria-label="Advisor flags, raw report versus like-for-like view">
         <rect x={xa - 24} y={Y(hi)} width={xb - xa + 48} height={Math.max(0, Y(threshold) - Y(hi))} className="zone" />
-        <line x1={xa - 24} x2={xb + 24} y1={Y(threshold)} y2={Y(threshold)} stroke="#1E3B38" strokeWidth={2} strokeDasharray="7 6" />
+        <line x1={xa - 24} x2={xb + 24} y1={Y(threshold)} y2={Y(threshold)} stroke="#1C1B19" strokeWidth={1.5} strokeDasharray="6 5" />
         <line x1={xa - 24} x2={xb + 24} y1={Y(0)} y2={Y(0)} className="grid" />
-        <text x={xa - 20} y={Y(threshold) - 7} fontSize={13} fontWeight={800} fill="#1E3B38">Flag line</text>
+        <text x={xa - 20} y={Y(threshold) - 7} fontSize={12} fontWeight={700} fill="#1C1B19">Flag threshold</text>
         <text x={xa} y={18} textAnchor="middle" className="colhead">Raw report</text>
         <text x={xb} y={18} textAnchor="middle" className="colhead">Like for like</text>
         {advisors.filter((a) => !isHi(a)).map((a) => (
@@ -167,7 +167,7 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
         ))}
         {advisors.filter(isHi).map((a) => {
           const active = picked === a.advisor_id;
-          const color = a.flag_controlled ? "#3E55C8" : "#7B9CFF";
+          const color = a.flag_controlled ? "#1F3A5F" : "#B08455";
           return (
             <g key={a.advisor_id} className="slope-h" onClick={() => onPick(a.advisor_id)} style={{ cursor: "pointer" }}>
               <line
@@ -186,8 +186,8 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
         })}
         {advisors.filter((a) => !isHi(a)).map((a) => (
           <g key={`d${a.advisor_id}`}>
-            <circle cx={xa} cy={Y(a.z_raw)} r={3.5} fill="#B8C6C3" />
-            <circle cx={xb} cy={Y(a.z_controlled)} r={3.5} fill="#B8C6C3" />
+            <circle cx={xa} cy={Y(a.z_raw)} r={3.5} fill="#E7E1D6" />
+            <circle cx={xb} cy={Y(a.z_controlled)} r={3.5} fill="#E7E1D6" />
           </g>
         ))}
       </svg>

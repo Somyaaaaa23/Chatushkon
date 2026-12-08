@@ -57,7 +57,7 @@ flowchart TD
 
     subgraph SERVE["4. Authenticated API & Single-File UI"]
         API["api/main.py (FastAPI, Role/Key Guard, Background Lock, /pulse.json)"]
-        WEB["web/dist/index.html (235 KB Pure Vite + Inter Tabular UI, 7 Tabs)"]
+        WEB["web/dist/index.html (Single-file Vite + Inter UI, 6 Tabs)"]
         API <--> WEB
     end
 
@@ -134,9 +134,7 @@ Reported strictly as empirical rates rather than single-seed passes ([validate_s
 
 ---
 
-## 6. Run Commands & Demo Script
-
-See [DEMO_SCRIPT.md](file:///Users/somyaupadhyay/Downloads/chatur/DEMO_SCRIPT.md) for the aligned 5-minute walkthrough.
+## 6. Run Commands
 ```bash
 .venv/bin/python "dataset final/generate.py"          # build Dataset C + 9 SQL checks
 .venv/bin/python pipeline/validate_seeds.py --seeds 20 # run 20-seed + null + power curve

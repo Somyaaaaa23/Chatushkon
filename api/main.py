@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -79,11 +80,36 @@ def _startup():
         load_state()
 
 
+def _ensure_state():
+    with _state_lock:
+        ready = "pulse" in _state
+    if not ready and (ART / "pulse.json").exists():
+        load_state()
+
+
 def P() -> dict:
+    _ensure_state()
     with _state_lock:
         if "pulse" not in _state:
             raise HTTPException(503, "Batch artifacts not loaded yet")
         return _state["pulse"]
+
+
+def _writable_log_path(filename: str) -> Path:
+    """Use artifacts/<filename> locally when writable; fall back to /tmp on read-only serverless FS."""
+    local = ART / filename
+    try:
+        ART.mkdir(exist_ok=True)
+        if local.exists():
+            with open(local, "a"):
+                pass
+            return local
+        probe = ART / f".write_probe_{os.getpid()}"
+        probe.touch()
+        probe.unlink()
+        return local
+    except OSError:
+        return Path(tempfile.gettempdir()) / f"arc_pulse_{filename}"
 
 
 def require_write_auth(x_pulse_role: str | None = None, x_api_key: str | None = None):
@@ -184,6 +210,7 @@ def dts():
 
 @app.get("/api/dts/car/{vehicle_id}")
 def car(vehicle_id: str):
+    _ensure_state()
     with _state_lock:
         c = _state.get("cars", {}).get(vehicle_id)
     if not c:
@@ -198,6 +225,7 @@ class WhatIf(BaseModel):
 
 @app.post("/api/dts/whatif")
 def whatif(req: WhatIf):
+    _ensure_state()
     with _state_lock:
         c = _state.get("cars", {}).get(req.vehicle_id)
         booster = _state.get("dts_booster")
@@ -306,9 +334,10 @@ def feedback(
         "actor": actor,
         **fb.model_dump(),
     }
-    with open(ART / "feedback.jsonl", "a") as f:
+    fb_file = _writable_log_path("feedback.jsonl")
+    with open(fb_file, "a") as f:
         f.write(json.dumps(rec) + "\n")
-    _, active = fold_feedback()
+    _, active = fold_feedback(fb_file)
     return {"ok": True, "event_id": event_id, "logged": rec, "active_count": len(active)}
 
 
@@ -333,7 +362,8 @@ def transition_card(
         "stage": body.stage,
         "note": body.note,
     }
-    with open(ART / "card_lifecycle.jsonl", "a") as f:
+    lc_file = _writable_log_path("card_lifecycle.jsonl")
+    with open(lc_file, "a") as f:
         f.write(json.dumps(rec) + "\n")
     return {"ok": True, "card_id": card_id, "stage": body.stage, "event_id": rec["event_id"]}
 
@@ -377,5 +407,6 @@ def refresh_status():
     return dict(_refresh_status)
 
 
-if DIST.exists():
+# Only mount standalone SPA static dir when NOT running inside separated Vercel services mode.
+if not os.environ.get("VERCEL") and DIST.exists():
     app.mount("/", StaticFiles(directory=DIST, html=True), name="app")

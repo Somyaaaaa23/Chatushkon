@@ -280,6 +280,11 @@ def score(cur: pd.DataFrame, day: pd.DataFrame, leads: pd.DataFrame, st: pd.Data
     return df, mt_info
 
 
+def _pct1(v: float) -> float:
+    """Round percentage to 1 decimal using half-up to match JS toFixed(1) (fixes 5.45 -> 5.4 vs 5.5)."""
+    return round(float(v) + 1e-9, 1)
+
+
 def close_rate_driver_tree(cur: pd.DataFrame, sid: int, tier: pd.Series):
     peers = cur[(tier.reindex(cur.index) == tier[sid]) & (cur.index != sid)]
     s = cur.loc[sid]
@@ -408,60 +413,75 @@ def run(churn_retention: dict | None = None, db_path=None):
         s = cur.loc[sid]
         name = st.set_index("store_id").label[sid]
         top = max(tree, key=lambda t: t["share_of_gap"])
-        peer_close = float(cells[(cells.store_id == sid) & (cells.kpi == "close_rate")].peer_median.iloc[0])
         close_row = cells[(cells.store_id == sid) & (cells.kpi == "close_rate")].iloc[0]
+        close_v = _pct1(float(close_row.value))
+        peer_close = _pct1(float(close_row.peer_median))
         resp_row = cells[(cells.store_id == sid) & (cells.kpi == "lead_response_min")].iloc[0]
         close_sig_txt = (
             "also flagged on its own under FDR"
             if close_row.flag_peer
-            else f"points the same direction (q={close_row.q_peer:.2f}) though response time is the confirmed outlier"
+            else "points the same direction though response speed is the confirmed outlier"
         )
         root_causes.append({
             "id": f"bench-close-{sid}", "store_id": int(sid), "kpi": "lead_response_min",
-            "title": f"Why is {name} slow to respond to leads?",
-            "short": f"{name}: leads wait {cf['store_response_min']:.0f} min for a call (FDR q={resp_row.q_peer:.4f})",
-            "headline": f"Median callback {cf['store_response_min']:.0f} min vs {cf['peer_response_min']:.0f} min for {tier[sid]} peers; close rate {s.close_rate:.1f}% vs {peer_close:.1f}%",
+            "title": f"{name} · leads wait {cf['store_response_min']:.0f} min for a call",
+            "short": f"{name} · leads wait {cf['store_response_min']:.0f} min for a call",
+            "headline": f"Callback {cf['store_response_min']:.0f} min vs {cf['peer_response_min']:.0f} min for peers. Close rate {close_v:.1f}% vs {peer_close:.1f}%.",
             "driver_tree": tree,
             "reasons": [
-                f"Lead response time ({cf['store_response_min']:.0f} vs {cf['peer_response_min']:.0f} min peers) is an outlier; close rate ({s.close_rate:.1f}% vs {peer_close:.1f}%) {close_sig_txt}.",
+                f"Peers call back in {cf['peer_response_min']:.0f} min. Close rate ({close_v:.1f}% vs {peer_close:.1f}%) {close_sig_txt}.",
                 f"{top['share_of_gap']:.0f}% of the funnel gap sits at {top['step'].lower()}: {top['store']:.0f}% vs {top['peer']:.0f}% for peers ({cf['unlogged_pct']:.0f}% unlogged replies).",
                 "Controlling for day of week, daily enquiry load, source, festive surges, and stockouts isolates response speed as the lever.",
             ],
-            "what_if": f"Answer leads at peer speed ({cf['peer_response_min']:.0f} min) → appointment rate {cf['appointment_rate_now']:.0f}% → {cf['appointment_rate_if_peer_speed']:.0f}%, ~{cf['extra_units_per_month']:.0f} cars/mo (sens. incl. unlogged: {inr(cf['gross_per_month_with_unlogged_slow'])}).",
+            "what_if": f"Answer leads at peer speed ({cf['peer_response_min']:.0f} min) → appointment rate {cf['appointment_rate_now']:.0f}% → {cf['appointment_rate_if_peer_speed']:.0f}%, about {cf['extra_units_per_month']:.0f} more cars/mo.",
             "rupee_gap_per_month": max(0.0, cf["gross_per_month"]),
-            "rupee_label": inr(max(0.0, cf["gross_per_month"])) + " gross / month (estimate)",
+            "rupee_label": inr(max(0.0, cf["gross_per_month"])) + "/mo",
             "owner": "Sales manager",
             "action": "Set a 15-minute first-response SLA with auto-assignment of web and marketplace leads; audit unlogged enquiries daily.",
-            "evidence": cf,
+            "evidence": {
+                **cf,
+                "q_peer_response": round(float(resp_row.q_peer), 5),
+                "q_peer_close": round(float(close_row.q_peer), 5),
+                "z_peer_response": round(float(resp_row.z_peer), 2),
+                "z_peer_close": round(float(close_row.z_peer), 2),
+            },
         })
 
     for sid in cells[(cells.kpi == "promise_miss_rate") & cells.flag_peer].store_id:
         cf = csi_promise_counterfactual(ros, cur, sid, tier)
+        prom_row = cells[(cells.store_id == sid) & (cells.kpi == "promise_miss_rate")].iloc[0]
         name = st.set_index("store_id").label[sid]
         s = cur.loc[sid]
         ret = (churn_retention or {}).get(int(sid))
         reasons = [
-            f"{cf['store_miss_rate']:.0f}% of repair orders miss the promised time (peers {cf['peer_miss_rate']:.0f}%).",
+            f"{cf['store_miss_rate']:.0f}% of service cars miss the promised time vs {cf['peer_miss_rate']:.0f}% for peers.",
             f"Customers whose car is late score {cf['csi_when_missed']:.0f}/100 vs {cf['csi_when_on_time']:.0f}/100 when it's on time.",
         ]
-        if ret and ret["peer"] - ret["store"] >= 2:
+        # §9 bug #3: Only assign retention rupee estimate if retention gap is material (>= 2 pts); avoid ₹12 noise
+        material_ret = ret is not None and (ret["peer"] - ret["store"] >= 2.0) and (ret.get("rupee_per_month", 0) >= 1000)
+        rupee_val = float(ret["rupee_per_month"]) if material_ret else 0.0
+        if material_ret:
             reasons.append(f"Group service retention here is {ret['store']:.0f}% vs {ret['peer']:.0f}% for peers: late cars erode return visits.")
         peer_csi = float(cells[(cells.store_id == sid) & (cells.kpi == "service_csi")].peer_median.iloc[0])
         root_causes.append({
             "id": f"bench-csi-{sid}", "store_id": int(sid), "kpi": "promise_miss_rate",
-            "title": f"Why are promise-time misses high at {name}?",
-            "short": f"{name}: {cf['store_miss_rate']:.0f}% of service cars delivered late",
-            "headline": f"Service CSI {s.service_csi:.0f} vs {peer_csi:.0f} for peers",
+            "title": f"{name} · {cf['store_miss_rate']:.0f}% of service cars delivered late",
+            "short": f"{name} · {cf['store_miss_rate']:.0f}% of service cars delivered late",
+            "headline": f"Service CSI {s.service_csi:.0f}/100 vs {peer_csi:.0f} for peers.",
             "driver_tree": [
                 {"step": "Promise-time misses", "store": cf["store_miss_rate"], "peer": cf["peer_miss_rate"], "share_of_gap": 100},
             ],
             "reasons": reasons,
-            "what_if": f"Bring promise-time misses to the peer level ({cf['peer_miss_rate']:.0f}%) → service CSI {s.service_csi:.0f} → {cf['csi_if_peer_miss_rate']:.0f}.",
-            "rupee_gap_per_month": (ret or {}).get("rupee_per_month", 0),
-            "rupee_label": inr((ret or {}).get("rupee_per_month", 0)) + " service gross / month" if ret else "",
+            "what_if": f"Bring promise-time misses to peer level ({cf['peer_miss_rate']:.0f}%) → service CSI {s.service_csi:.0f} → {cf['csi_if_peer_miss_rate']:.0f}.",
+            "rupee_gap_per_month": rupee_val,
+            "rupee_label": (inr(rupee_val) + "/mo") if rupee_val else "",
             "owner": "Service manager",
-            "action": "Re-quote promise times from actual bay load; send a proactive delay message before the promised time passes.",
-            "evidence": cf,
+            "action": "Re-quote promise times from actual bay load and send proactive delay updates before promise time passes.",
+            "evidence": {
+                **cf,
+                "q_peer_promise": round(float(prom_row.q_peer), 5),
+                "z_peer_promise": round(float(prom_row.z_peer), 2),
+            },
         })
 
     insufficient_cells = cells[cells.status == "insufficient_data"][["store_id", "kpi", "value", "insufficient_note"]].to_dict(orient="records")

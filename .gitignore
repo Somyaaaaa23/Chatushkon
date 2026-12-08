@@ -1,4 +1,9 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
 web/node_modules/
 web/public/*.json
-__pycache__/
+web/dist/*.json
 artifacts/feedback.jsonl
+artifacts/card_lifecycle.jsonl
