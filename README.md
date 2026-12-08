@@ -1,66 +1,54 @@
-# ARC Pulse
+# Chaturkon
 
-**Team SS (चतुष्कोण) · BIT Mesra · Tek Qubit, Theme 2: Data Analytics**
+**Team SS (चतुष्कोण) · BIT Mesra · Tek Qubit, Theme 2: Data Analytics**  
+*Observe. Understand. Decide. Act.*
 
-ARC Pulse sits read-only beside Tekion ARC (`AS_OF = 2026-11-30`). It separates real operational issues from customer-mix noise and small-sample luck, explains drivers in plain words, prices impact in Indian Rupees (`₹`) with explicit proof tiers, and sends next actions into T1 while logging outcomes back for retraining.
+Chaturkon sits read-only beside Tekion ARC (`AS_OF = 2026-11-30`) across a 12-store dealership group in Rajasthan & NCR. It separates operational failures from customer-mix noise and small-sample luck, explains drivers in plain language, prices impact in Indian Rupees (`₹`) with explicit evidence tiers, deploys next actions into Tekion T1, and folds logged outcomes back into future batches.
 
-## Modules & 6-Tab UI
+For a full engineer-to-executive walkthrough of every layer from SQLite data generation to every frontend screen and why the design stands out, read [CHATURKON_EXPLAINED.md](file:///Users/somyaupadhyay/Downloads/chatur/CHATURKON_EXPLAINED.md).
 
-| Screen | Question Answered | Underlying Module & Model |
+## Screens & Analytical Modules
+
+| Workspace Route | Question Answered | Underlying Module & Model |
 |---|---|---|
-| **Today** | What should we do first this week? | Cross-module action ranking (`benchmark`, `churn`, `dts`, `fni`), separated into revenue impact and risk exposure with no blended grand total, plus T1 phone preview |
-| **Stores** | Which store is truly off compared with stores like it, and why? | **2.2 Benchmarking:** 10 KPIs, leave-one-out Empirical Bayes peer spread, Benjamini-Hochberg FDR (`q < 0.05`), `Insufficient data` guard, fair vs flat view, driver tree |
-| **Customers** | Who should we call this week? | **2.1 Churn & win-back:** Out-of-time XGBoost risk + SHAP reasons, 50/50 randomised pilot uplift (`+19 pts` proven lift, `₹` CI treated honestly as estimate), KM retention, compliance suppression outside uplift |
-| **Used cars** | Which cars need attention today, and what fix takes the most days off? | **2.3 Used-car days-to-sell:** Monotonic `survival:aft` XGBoost conditional remaining days (`P25–P75`), per-car SHAP levers in days, live browser what-if from exported JSON trees (`dts_model.json`) |
-| **F&I** | Which advisors need a conduct review? | **2.4 F&I conduct audit:** Deal-clustered Binomial GLM controlling for customer/deal mix (`z` excess attach) paired with conduct signals (missing disclosures + 30-day cancels) in a 2x2 verdict matrix |
-| **Proof** | How much of this is proven, and can we trust it? | Value ledger (`Proven` / `Estimate` / `Exposure` with CI bars, no grand total), model baselines, 20-seed & null-mode validation, 9 SQL anti-leakage checks, run provenance |
+| **Command Center** (`#today`) | Your network. One intelligent view. | 4 executive KPI cards (never blended into a fake grand total), interactive 12-store **Dealership Constellation** (`Network` / `Geographic` / `Performance`), 12×6 **Network at a glance** matrix, **Decision center** cards, and right-side **Store briefing** & **Ask Chaturkon** panel |
+| **Dealership Network** (`#stores`) / **Service Operations** | Which store is truly off compared with stores like it, and why? | **2.2 Benchmarking:** 10 KPIs, leave-one-out Empirical Bayes peer spread, Benjamini–Hochberg FDR (`q < 0.05` across 119 tested cells), `Insufficient data` protection (Store 12 CSI), fair vs flat view, and close-rate driver tree |
+| **Customer Intelligence** (`#customers`) | Who should we call this week? | **2.1 Churn & win-back:** Untreated-cycle `XGBClassifier` (`AUC 0.711`) + SHAP reasons, 50/50 randomised pilot T-learner (`+19.2 pts` top-30% lift `Proven`, `Qini +0.46`, `₹` CI honestly marked `Estimate`), KM retention, compliance suppression kept outside uplift |
+| **Inventory Intelligence** (`#cars`) | Which cars need attention today, and what fix takes the most days off? | **2.3 Used-car days-to-sell:** Monotonic `XGBoost survival:aft` (`C-index 0.674`, uncensored `MAE 12.3d vs 14.1d`, `48.2%` empirical `P25–P75` coverage), conditional remaining days given `days_on_lot`, live browser AFT tree what-if (`dts_model.json`) |
+| **Finance & Insurance** (`#fni`) | Which advisors need a conduct review? | **2.4 F&I conduct audit:** Deal-clustered Binomial GLM across 14,766 eligible offers paired with conduct signals (missing disclosures + 30-day cancels) in a 2×2 verdict matrix separating high sellers (`FA-01-2`) and mix-explained advisors (`FA-03-2`) from conduct failures (`FA-03-1`, hidden `FA-08-2`) |
+| **Evidence Lab** (`#proof`) / **Decision History** | How much of this is proven, and can we trust it? | Value ledger (`Lift proven` / `Estimate` / `Exposure` with CI range bars, no grand total), model baselines, 20-seed & null-mode validation (`0/120` bench & `0/28` F&I null false flags), 9 SQL anti-leakage checks, run provenance, and card lifecycle log |
 
-Global **Ask Pulse** (`Cmd/Ctrl+K` or top-bar `Ask` button) routes the four core questions directly to their target screen and detail selection, and refuses off-script queries rather than guessing.
+Global **Ask Chaturkon** (`Cmd/Ctrl+K` or top-bar shortcut) routes the four verified operational questions to their matching screen and store focus and refuses off-script queries rather than guessing.
 
-UI rules enforced in [web/src/styles.css](file:///Users/somyaupadhyay/Downloads/chatur/web/src/styles.css): one job per screen, strict above-the-fold budgets (max 3 headline numbers, 1 primary visual, 5 rows before `"Show all (N)"`), per-card `Evidence` drawer, and collapsed `How we know` methodology sections.
+## Design Identity: Peony, Blush, Ivory, Sage & Evergreen
 
-## Run locally
+- **Palette:** Daylight Ivory-to-Blush directional backdrop (`#FAF9F7 -> #F4F3F1 -> #F1CFE1`), crisp porcelain `#FFFFFF` surfaces, **Evergreen** (`#434D20`) primary interactive authority, **Sage** (`#9FA881`) analytical baselines, and **Peony** (`#E9839D` fills / `#9E3451` high-contrast ink) for conduct exposure and statistical outliers.
+- **Typography:** Editorial trio pairing **Playfair Display** (headlines & `lining-nums tabular-nums` figures), **Cormorant Garamond** (upright SemiBold 600 for the `Chaturkon` wordmark and section kickers), and **Times New Roman / Tinos** for reading clarity.
+- **Layout & Craft:** Collapsible 3-panel workspace (`248px` left sidebar / `72px` collapsed, central analytical stage, sticky `340px` right briefing panel), custom miniature automotive SVG illustrations, responsive drawer/bottom-nav layout down to `390px`, and `prefers-reduced-motion` support.
 
-```bash
-# 1. Python dependencies
-pip install -r requirements.txt
+## Run Locally
 
-# 2. (Optional) Regenerate synthetic Dataset C SQLite + CSVs + verify 9 SQL invariants
-python "dataset final/generate.py"
-
-# 3. Run the analytical batch → validates PulseReport contract & writes artifacts/
-python pipeline/run_all.py
-
-# 4. Build the React single-file UI (web/dist/index.html)
-cd web && npm install && npm run build && cd ..
-
-# 5. Serve API + built UI on http://127.0.0.1:8000
-uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
-
-For frontend development with Vite HMR (proxies `/api`, `/pulse.json`, and `/dts_model.json` to port `8000`):
+Paste directly into macOS `zsh` (or bash) from `/Users/somyaupadhyay/Downloads/chatur`:
 
 ```bash
-cd web && npm run dev
+.venv/bin/python "dataset final/generate.py" --no-csv && \
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python pipeline/run_all.py && \
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python -m unittest discover -s tests -v && \
+npm --prefix web run build && \
+.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8001
 ```
 
-For multi-seed + null-dataset validation (outputs `artifacts/seed_validation.json`):
+Then open `http://127.0.0.1:8001` (OpenAPI docs at `http://127.0.0.1:8001/docs`).  
+Optional frontend HMR dev mode (copies `artifacts/*.json` to `web/public/` and proxies `/api` to `localhost:8000`): `npm --prefix web run dev`.  
+Optional 20-seed + null-dataset verification (`artifacts/seed_validation.json`):
 
 ```bash
-python pipeline/validate_seeds.py --seeds 20
+MPLCONFIGDIR=/tmp/matplotlib .venv/bin/python pipeline/validate_seeds.py --seeds 20
 ```
 
-Run the automated unit, contract, and ASGI API tests:
+## Nightly Ground-Truth Self-Checks
 
-```bash
-python -m unittest discover -s tests -v
-```
-
-Note on macOS headless/CI Python runs: if matplotlib cannot write its cache directory, prefix `MPLCONFIGDIR=/tmp/matplotlib`.
-
-## Nightly checks & planted problems
-
-`pipeline/run_all.py` finishes by verifying 9 ground-truth checks against `dataset final/` plus 9 read-only SQL anti-leakage checks from `dataset final/checks.sql`:
+`pipeline/run_all.py` validates output against `PulseReport` ([pipeline/contracts.py](file:///Users/somyaupadhyay/Downloads/chatur/pipeline/contracts.py)), runs 9 SQL invariants from `dataset final/checks.sql`, and grades 9 domain checks:
 
 ```text
 PASS Store 4 lead-response SLA outlier (FDR < 0.05)
@@ -74,15 +62,7 @@ PASS Mix-explained advisor FA-03-2 cleared
 PASS Uplift top-30% targeting beats blanket pilot lift
 ```
 
-Key planted scenarios:
-- **Store 4 (Jaipur Sitapura):** ~100 min lead callback vs ~20 min metro peers, lowering appointments and close rate (~7.9% vs ~12.9%).
-- **Store 9 (Sikar):** ~35% promise misses driving lower service CSI and customer churn.
-- **Store 12:** Small-sample CSI flagged honestly as `insufficient_data` rather than misclassified as healthy or outlier.
-- **Tier-2/3 peers:** Naturally lower close rates trigger false flags in a flat group view, but stay in line under peer-controlled EB + BH FDR.
-- **Used cars & Store 10 (Alwar):** Low photo counts, missing interior shots, and ~15% overpriced inventory drive ageing exposure.
-- **F&I conduct:** `FA-03-1` over-attaches across segments; `FA-08-2` hides in raw reports due to cash/used-car mix while pushing add-ons with poor disclosure; `FA-03-2` has high raw attach explained by customer mix; `FA-01-2` sells high cleanly and is recognised as `High performer`.
-
-## Repository layout
+## Repository Layout
 
 ```text
 dataset final/            Synthetic Dataset C schema, checks.sql, SQLite DB, CSV exports, generate.py
@@ -96,20 +76,22 @@ pipeline/
   run_all.py              Batch runner writing validated artifacts/pulse.json
   validate_seeds.py       20-seed & null-dataset verification
 artifacts/                Versioned batch outputs (pulse.json, dts_model.json, dts_xgb.json, seed_validation.json)
-api/main.py               FastAPI server (read endpoints, live AFT what-if, Ask Pulse, auth-guarded writes)
+api/main.py               FastAPI server (read endpoints, live AFT what-if, Ask Chaturkon, auth-guarded writes)
 web/
-  src/App.jsx             6-tab shell, responsive mobile nav, Ask Pulse Cmd/Ctrl+K modal, T1 preview
-  src/styles.css          Light-theme tokens, layout/component CSS, and 7 UI rules
-  src/components/         PageHeader, StatStrip, ActionCard, DetailPanel, HowWeKnow, TierBadge, EmptyState
+  index.html              Fonts (Cormorant Garamond, Playfair Display, Tinos) & boot mount
+  src/App.jsx             3-panel shell, collapsible sidebar, executive header, Ask Chaturkon, T1 preview
+  src/styles.css          Peony/Blush/Ivory/Sage/Evergreen tokens, layout & editorial styles
+  src/components/         DealershipConstellation, IntelligencePanel, AutomotiveIllustrations, ActionCard, etc.
   src/views/              Today.jsx, Stores.jsx, Customers.jsx, Cars.jsx, Fni.jsx, Proof.jsx
   src/charts.jsx          LineChart, Dumbbell, Bar, SlopeStrip SVG charts
-  src/glyphs.jsx          ChatushkonLogo, ModuleGlyph
+  src/glyphs.jsx          ChatushkonLogo, ChaturkonEngineMark, ModuleGlyph
   src/util.js             Currency/KPI formatters, browser AFT tree predictor, feedback helpers
 tests/test_arc_pulse.py   Unit, statistical invariant, AFT monotonicity, contract, and ASGI E2E tests
 vercel.json               Separated Vercel FastAPI + Vite static deployment routing
+CHATURKON_EXPLAINED.md    Complete engineer walkthrough: backend -> ML -> API -> every UI slide
 ```
 
-## API & deployment
+## API & Deployment
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -128,11 +110,9 @@ vercel.json               Separated Vercel FastAPI + Vite static deployment rout
 | POST | `/api/refresh`, GET `/api/refresh/status` | Auth-guarded background batch rerun and status |
 | GET | `/pulse.json`, `/dts_model.json` | Direct artifact JSON routes served from `artifacts/` |
 
-Interactive OpenAPI docs are available at `/docs`. [vercel.json](file:///Users/somyaupadhyay/Downloads/chatur/vercel.json) deploys `api/main.py` as the FastAPI backend (`app`) alongside `web/` (`vite build` → `dist/`) and rewrites `/api/*`, `/pulse.json`, and `/dts_model.json` to `app`.
+## Honest Limits
 
-## Honest limits
-
-- All data is synthetic (`Dataset C`). Live ARC integration via read-only APC Open APIs would require dealership field mapping.
-- Days-to-sell trains `survival:aft` on historical sold outcomes and snapshot policy features, evaluated against observed active inventory; car-level holdouts are needed to confirm causal ₹ lift.
-- Only churn behavioural lift is proven in a randomised 50/50 holdout (`Lift: Proven · ₹: Estimate`, as 95% CI on monthly net `₹` still crosses zero). Benchmarking and used-car figures remain estimates, and F&I represents compliance exposure rather than profit.
+- All data is synthetic (`Dataset C`). Live ARC deployment requires field mapping via read-only APC Open APIs.
+- Used-car survival trains on initial day-0 snapshots; causal rupee lift requires a car-level randomized holdout.
+- Only churn behavioral lift (`+19.2 pts`) is holdout-proven; monthly net `₹` CI still crosses zero and is tagged as an estimate. Benchmarking figures are observational estimates, and F&I represents compliance exposure rather than incremental profit.
 - Economic constants (`ASSUMPTIONS`) live in [pipeline/common.py](file:///Users/somyaupadhyay/Downloads/chatur/pipeline/common.py); update them and re-run `pipeline/run_all.py`.

@@ -4,7 +4,7 @@
     20261201,
     20261220
   ],
-  "duration_seconds": 285.0,
+  "duration_seconds": 419.3,
   "detection_rates_pct": {
     "store4_response_sla_flagged": 85.0,
     "store4_close_rate_alone_flagged": 15.0,

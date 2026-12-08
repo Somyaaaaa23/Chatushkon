@@ -1,4 +1,4 @@
-# ARC Pulse — Project Overview
+# Chaturkon — Project Overview
 
 > **Unified Dealership Intelligence, Causal Retention, Used-Car Survival Pricing, and Conduct-Audited F&I Platform**  
 > **Snapshot Date (`AS_OF`)**: `2026-11-30` · **Group**: 12-Store Multi-Brand Dealership Group (Rajasthan & NCR) · **Dataset**: Unified Dataset C (`dataset final/`) · **Validated Contract**: `PulseReport` (Pydantic v2)
@@ -7,7 +7,7 @@
 
 ## 1. Executive Summary
 
-**ARC Pulse** is a decision-intelligence companion platform built to sit read-only alongside Tekion ARC for automotive dealership groups. Instead of overwhelming dealership principals and managers with vanity averages, unadjusted false alarms, target/remediation leakage, or blended ROI totals, ARC Pulse enforces:
+**Chaturkon** is a decision-intelligence companion platform built to sit read-only alongside Tekion ARC for automotive dealership groups. Instead of overwhelming dealership principals and managers with vanity averages, unadjusted false alarms, target/remediation leakage, or blended ROI totals, Chaturkon enforces:
 
 1. **Strict Lift vs Rupee & Unit Separation**: Proven behavioral **lift** (`+19.2 pts`, `95% CI: +5.4 to +31.1 pts`) is strictly separated from **net ₹ value** (`+₹4,382` 1-visit / `+₹34,226` KM-decayed, whose `95% CI` crosses `₹0`). Flows (`₹/month`), one-time active lot exposure (`₹ one-time`), and regulatory risk exposure (`₹/month exposure`) sit on distinct lines with no blended grand total.
 2. **Targeted vs Blanket Offer Discipline**: A blanket `₹604` voucher across all `410/mo` customers loses **`−₹1,79,095/month`** (`1-visit`) / **`−₹1,45,592/month`** (`KM-decayed`) subsidizing loyal *Sure Things*. Targeting only the `101` persuadables turns a large net loss into break-even/positive—setting up a natural next pilot testing a cheaper voucher.

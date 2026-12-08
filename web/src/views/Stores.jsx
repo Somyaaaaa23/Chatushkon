@@ -143,7 +143,7 @@ export default function Stores({ data, done, markDone, focusStore, setFocusStore
       .filter((id) => id !== pick.store)
       .map((id) => ({
         name: `Store ${id}`,
-        color: "#E7E1D6",
+        color: "#E5E0DE",
         width: 1.5,
         dim: true,
         points: b.close_rate_trend.filter((r) => r.store_id === id).map((r) => ({ x: idx(r.month), y: r.value })),
@@ -155,10 +155,10 @@ export default function Stores({ data, done, markDone, focusStore, setFocusStore
         .sort((a, z) => a - z);
       return { x: i, y: vals[Math.floor(vals.length / 2)] };
     });
-    series.push({ name: `${tier} peer median`, color: "#B08455", width: 3, points: med, label: "Peer median" });
+    series.push({ name: `${tier} peer median`, color: "#9FA881", width: 3, points: med, label: "Peer median" });
     series.push({
       name: `Store ${pick.store}`,
-      color: "#1F3A5F",
+      color: "#E9839D",
       width: 3.5,
       label: `Store ${pick.store}`,
       points: b.close_rate_trend.filter((r) => r.store_id === pick.store).map((r) => ({ x: idx(r.month), y: r.value })),
@@ -302,11 +302,11 @@ export default function Stores({ data, done, markDone, focusStore, setFocusStore
           {/* 4-item legend in one line under the grid */}
           <div className="hm-legend-line" aria-label="Heatmap states">
             <span className="hm-legend-item">
-              <span className="hm-swatch" style={{ background: "#F2EEE6" }} />
+              <span className="hm-swatch" style={{ background: "#F4F3F1" }} />
               In line
             </span>
             <span className="hm-legend-item">
-              <span className="hm-swatch" style={{ background: "#FBF3E8" }} />
+              <span className="hm-swatch" style={{ background: "#FAF1E6" }} />
               Behind
             </span>
             <span className="hm-legend-item">

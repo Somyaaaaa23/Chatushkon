@@ -151,15 +151,15 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
   const isHi = (a) => highlight.includes(a.advisor_id);
   const dotColor = (a, side) => {
     const flag = side === "raw" ? a.flag_raw : a.flag_controlled;
-    return flag ? "#1F3A5F" : "#948E83";
+    return flag ? "#9E3451" : "#9FA881";
   };
   return (
     <div className="slope" ref={ref} style={{ height: h }}>
       <svg width={w} height={h} role="img" aria-label="Advisor flags, raw report versus like-for-like view">
         <rect x={xa - 24} y={Y(hi)} width={xb - xa + 48} height={Math.max(0, Y(threshold) - Y(hi))} className="zone" />
-        <line x1={xa - 24} x2={xb + 24} y1={Y(threshold)} y2={Y(threshold)} stroke="#1C1B19" strokeWidth={1.5} strokeDasharray="6 5" />
+        <line x1={xa - 24} x2={xb + 24} y1={Y(threshold)} y2={Y(threshold)} stroke="#222614" strokeWidth={1.5} strokeDasharray="6 5" />
         <line x1={xa - 24} x2={xb + 24} y1={Y(0)} y2={Y(0)} className="grid" />
-        <text x={xa - 20} y={Y(threshold) - 7} fontSize={12} fontWeight={700} fill="#1C1B19">Flag threshold</text>
+        <text x={xa - 20} y={Y(threshold) - 7} fontSize={12} fontWeight={700} fill="#222614">Flag threshold</text>
         <text x={xa} y={18} textAnchor="middle" className="colhead">Raw report</text>
         <text x={xb} y={18} textAnchor="middle" className="colhead">Like for like</text>
         {advisors.filter((a) => !isHi(a)).map((a) => (
@@ -167,7 +167,7 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
         ))}
         {advisors.filter(isHi).map((a) => {
           const active = picked === a.advisor_id;
-          const color = a.flag_controlled ? "#1F3A5F" : "#B08455";
+          const color = a.flag_controlled ? "#E9839D" : "#9FA881";
           return (
             <g key={a.advisor_id} className="slope-h" onClick={() => onPick(a.advisor_id)} style={{ cursor: "pointer" }}>
               <line
@@ -186,8 +186,8 @@ export function SlopeStrip({ advisors, threshold = 2.6, highlight, onPick, picke
         })}
         {advisors.filter((a) => !isHi(a)).map((a) => (
           <g key={`d${a.advisor_id}`}>
-            <circle cx={xa} cy={Y(a.z_raw)} r={3.5} fill="#E7E1D6" />
-            <circle cx={xb} cy={Y(a.z_controlled)} r={3.5} fill="#E7E1D6" />
+            <circle cx={xa} cy={Y(a.z_raw)} r={3.5} fill="#E5E0DE" />
+            <circle cx={xb} cy={Y(a.z_controlled)} r={3.5} fill="#E5E0DE" />
           </g>
         ))}
       </svg>

@@ -29,10 +29,10 @@ const REGION_OUTLINE = [
 ];
 
 const SEVERITY_STYLE = {
-  critical: { fill: "#F3EADF", stroke: "#A3434F", dot: "#A3434F", label: "Action / outlier" },
-  warning: { fill: "#FBF3E8", stroke: "#AF7A30", dot: "#AF7A30", label: "Watch / lag" },
-  healthy: { fill: "#EAF1EC", stroke: "#3E6A54", dot: "#3E6A54", label: "In line" },
-  neutral: { fill: "#F4F2F6", stroke: "#B4AEA3", dot: "#948E83", label: "Partial data" },
+  critical: { fill: "#FCEEF3", stroke: "#E9839D", dot: "#9E3451", label: "Action / outlier" },
+  warning: { fill: "#FAF1E6", stroke: "#C49368", dot: "#6D4B23", label: "Watch / lag" },
+  healthy: { fill: "#EBF0DF", stroke: "#9FA881", dot: "#434D20", label: "In line" },
+  neutral: { fill: "#F4F3F1", stroke: "#B8B3AD", dot: "#70745D", label: "Partial data" },
 };
 
 export function summarizeStoreHealth(store, data) {
@@ -249,13 +249,13 @@ export default function DealershipConstellation({
       <div className="cc-constellation-stage">
         <svg viewBox={`0 0 ${W} ${H}`} className="cc-constellation-svg" role="img" aria-label={`Interactive 12-dealership ${mode} map`}>
           {/* Precision architectural corner framing */}
-          <path d="M12 24V12H24M696 12H708V24M12 406V418H24M696 418H708V406" stroke="#C9C0CE" strokeWidth="1.2" fill="none" />
+          <path d="M12 24V12H24M696 12H708V24M12 406V418H24M696 418H708V406" stroke="#CDC4C7" strokeWidth="1.2" fill="none" />
 
           {mode === "network" && (
             <g>
               {/* Concentric instrumentation rings */}
-              <ellipse cx={cx} cy={cy} rx="116" ry="102" fill="none" stroke="#E7E1D6" strokeWidth="1" strokeDasharray="3 4" />
-              <ellipse cx={cx} cy={cy} rx="238" ry="168" fill="none" stroke="#E7E1D6" strokeWidth="1" />
+              <ellipse cx={cx} cy={cy} rx="116" ry="102" fill="none" stroke="#E5E0DE" strokeWidth="1" strokeDasharray="3 4" />
+              <ellipse cx={cx} cy={cy} rx="238" ry="168" fill="none" stroke="#E5E0DE" strokeWidth="1" />
               <text x={cx - 126} y={cy - 92} textAnchor="end" className="cc-svg-ring-label">METRO COHORT (6)</text>
               <text x={cx - 246} y={cy - 142} textAnchor="end" className="cc-svg-ring-label">TIER-2/3 COHORT (6)</text>
 
@@ -271,7 +271,7 @@ export default function DealershipConstellation({
                     y1={cy}
                     x2={pos.x}
                     y2={pos.y}
-                    stroke={isSel ? "#1F3A5F" : s.status === "critical" ? "#DFB3B9" : "#E7E1D6"}
+                    stroke={isSel ? "#434D20" : s.status === "critical" ? "#E9B3C1" : "#E5E0DE"}
                     strokeWidth={isSel ? 2 : 1.1}
                     strokeDasharray={s.status === "neutral" ? "3 3" : undefined}
                     className="cc-const-anim"
@@ -285,10 +285,10 @@ export default function DealershipConstellation({
                 onClick={() => onSelectStore(null)}
                 style={{ cursor: "pointer" }}
               >
-                <circle cx={cx} cy={cy} r="36" fill="#FFFEFB" stroke="#1F3A5F" strokeWidth="1.5" />
-                <circle cx={cx} cy={cy} r="29" fill="#E7ECF3" stroke="#D8CFE6" strokeWidth="1" />
-                <text x={cx} y={cy - 3} textAnchor="middle" fontSize="10" fontWeight="700" fill="#1C1B19" letterSpacing="0.06em">CHATURKON</text>
-                <text x={cx} y={cy + 10} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#1F3A5F">12 STORES</text>
+                <circle cx={cx} cy={cy} r="36" fill="#FCFBF9" stroke="#434D20" strokeWidth="1.5" />
+                <circle cx={cx} cy={cy} r="29" fill="#EBF0DF" stroke="#9FA881" strokeWidth="1" />
+                <text x={cx} y={cy - 3} textAnchor="middle" fontSize="10" fontWeight="700" fill="#222614" letterSpacing="0.06em">CHATURKON</text>
+                <text x={cx} y={cy + 10} textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#434D20">12 STORES</text>
               </g>
             </g>
           )}
@@ -311,8 +311,8 @@ export default function DealershipConstellation({
               {geoZoom === "all" && (
                 <polygon
                   points={REGION_OUTLINE.map(([la, lo]) => projectGeoPoint(la, lo)).join(" ")}
-                  fill="#FFFEFB"
-                  stroke="#D7CFC2"
+                  fill="#FCFBF9"
+                  stroke="#CDC4C7"
                   strokeWidth="1.2"
                 />
               )}
@@ -331,7 +331,7 @@ export default function DealershipConstellation({
                     y1={origin.y}
                     x2={pos.x}
                     y2={pos.y}
-                    stroke={isSel ? "#1F3A5F" : "#ECE4E8"}
+                    stroke={isSel ? "#434D20" : "#E5E0DE"}
                     strokeWidth={isSel ? 1.8 : 0.9}
                   />
                 );
@@ -341,8 +341,8 @@ export default function DealershipConstellation({
 
           {mode === "performance" && (
             <g>
-              <line x1="64" y1="378" x2="676" y2="378" stroke="#D7CFC2" strokeWidth="1.2" />
-              <line x1="64" y1="36" x2="64" y2="378" stroke="#D7CFC2" strokeWidth="1.2" />
+              <line x1="64" y1="378" x2="676" y2="378" stroke="#CDC4C7" strokeWidth="1.2" />
+              <line x1="64" y1="36" x2="64" y2="378" stroke="#CDC4C7" strokeWidth="1.2" />
               {/* Reference lines for Metro Peer Medians */}
               {(() => {
                 const pad = { l: 64, r: 44, t: 36, b: 52 };
@@ -411,7 +411,7 @@ export default function DealershipConstellation({
               >
                 {/* Subtle pulse on newly flagged critical anomalies */}
                 {s.status === "critical" && (
-                  <circle cx="0" cy="0" r={ringR + 4} fill="none" stroke="#A3434F" strokeWidth="1.2" className="cc-node-pulse" />
+                  <circle cx="0" cy="0" r={ringR + 4} fill="none" stroke="#E9839D" strokeWidth="1.3" className="cc-node-pulse" />
                 )}
 
                 {/* Outer deviation / selection halo */}
@@ -419,11 +419,11 @@ export default function DealershipConstellation({
                   cx="0"
                   cy="0"
                   r={ringR}
-                  fill={isSel ? "#E7ECF3" : "none"}
-                  stroke={isSel ? "#1F3A5F" : st.stroke}
+                  fill={isSel ? "#EBF0DF" : "none"}
+                  stroke={isSel ? "#434D20" : st.stroke}
                   strokeWidth={isSel ? 2 : 1.1}
                   strokeDasharray={s.status === "neutral" ? "3 2" : undefined}
-                  opacity={isSel || isHov || s.status !== "healthy" ? 1 : 0.45}
+                  opacity={isSel || isHov || s.status !== "healthy" ? 1 : 0.5}
                 />
 
                 {/* Primary node body */}
@@ -432,19 +432,19 @@ export default function DealershipConstellation({
                   cy="0"
                   r={r}
                   fill={st.fill}
-                  stroke={isSel ? "#1F3A5F" : st.stroke}
+                  stroke={isSel ? "#434D20" : st.stroke}
                   strokeWidth={isSel ? 2.2 : 1.5}
                 />
 
                 {/* Store number inside node */}
-                <text x="0" y="4" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#1C1B19" className="tnum">
+                <text x="0" y="4" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#222614" className="tnum">
                   {String(s.sid).padStart(2, "0")}
                 </text>
 
                 {/* Anomaly count micro-marker */}
                 {s.anomalyCount > 0 && (
                   <g transform={`translate(${r * 0.72}, ${-r * 0.72})`}>
-                    <circle cx="0" cy="0" r="7" fill={s.status === "critical" ? "#A3434F" : "#AF7A30"} stroke="#FFFFFF" strokeWidth="1.5" />
+                    <circle cx="0" cy="0" r="7" fill={s.status === "critical" ? "#9E3451" : "#6D4B23"} stroke="#FFFFFF" strokeWidth="1.5" />
                     <text x="0" y="3" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FFFFFF">
                       {s.anomalyCount}
                     </text>
@@ -459,8 +459,8 @@ export default function DealershipConstellation({
                     textAnchor="middle"
                     fontSize="11"
                     fontWeight={isSel ? "700" : "500"}
-                    fill={isSel ? "#152A47" : "#1C1B19"}
-                    style={{ paintOrder: "stroke", stroke: "#F8F5EF", strokeWidth: 3.5 }}
+                    fill={isSel ? "#323A16" : "#222614"}
+                    style={{ paintOrder: "stroke", stroke: "#F7F4F4", strokeWidth: 3.5 }}
                   >
                     {mode === "geo" && geoZoom === "all" && s.sid === 4 ? "Jaipur Metro (5)" : s.store.store_name}
                   </text>

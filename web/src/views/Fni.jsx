@@ -13,10 +13,10 @@ function mapY(rawY) {
 function dotColor(a, view) {
   const x = view === "fair" ? a.z_controlled : a.z_raw;
   const y = conductY(a);
-  if (x >= 3 && y >= 2.5) return "#A3434F";
-  if (x >= 3) return "#3E6A54";
-  if (y >= 2.5) return "#AF7A30";
-  return "#B4AEA3";
+  if (x >= 3 && y >= 2.5) return "#E9839D";
+  if (x >= 3) return "#434D20";
+  if (y >= 2.5) return "#C49368";
+  return "#9FA881";
 }
 
 export default function Fni({ data, done, markDone }) {
@@ -137,24 +137,24 @@ export default function Fni({ data, done, markDone }) {
             aria-label={`F&I verdict matrix in ${view} mode`}
           >
             {/* 4 quadrant backgrounds */}
-            <rect x={m.l} y={m.t} width={xSplit - m.l} height={ySplit - m.t} fill="#FBF3E8" />
-            <rect x={xSplit} y={m.t} width={W - m.r - xSplit} height={ySplit - m.t} fill="#F7E9E9" />
-            <rect x={m.l} y={ySplit} width={xSplit - m.l} height={H - m.b - ySplit} fill="#FFFEFB" />
-            <rect x={xSplit} y={ySplit} width={W - m.r - xSplit} height={H - m.b - ySplit} fill="#EAF1EC" />
+            <rect x={m.l} y={m.t} width={xSplit - m.l} height={ySplit - m.t} fill="#FAF1E6" />
+            <rect x={xSplit} y={m.t} width={W - m.r - xSplit} height={ySplit - m.t} fill="#FCEEF3" />
+            <rect x={m.l} y={ySplit} width={xSplit - m.l} height={H - m.b - ySplit} fill="#FCFBF9" />
+            <rect x={xSplit} y={ySplit} width={W - m.r - xSplit} height={H - m.b - ySplit} fill="#EBF0DF" />
 
             {/* Threshold dividers */}
-            <line x1={xSplit} x2={xSplit} y1={m.t} y2={H - m.b} stroke="#D7CFC2" strokeWidth="1.5" strokeDasharray="5 4" />
-            <line x1={m.l} x2={W - m.r} y1={ySplit} y2={ySplit} stroke="#D7CFC2" strokeWidth="1.5" strokeDasharray="5 4" />
-            <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="none" stroke="#E7E1D6" strokeWidth="1" />
+            <line x1={xSplit} x2={xSplit} y1={m.t} y2={H - m.b} stroke="#CDC4C7" strokeWidth="1.5" strokeDasharray="5 4" />
+            <line x1={m.l} x2={W - m.r} y1={ySplit} y2={ySplit} stroke="#CDC4C7" strokeWidth="1.5" strokeDasharray="5 4" />
+            <rect x={m.l} y={m.t} width={W - m.l - m.r} height={H - m.t - m.b} fill="none" stroke="#E5E0DE" strokeWidth="1" />
 
             {/* Quadrant labels */}
-            <text x={m.l + 10} y={m.t + 18} fontSize="13" fontWeight="600" fill="#8E5F24">Process issue</text>
-            <text x={W - m.r - 10} y={m.t + 18} textAnchor="end" fontSize="13" fontWeight="600" fill="#8A2D39">Conduct review</text>
-            <text x={m.l + 10} y={ySplit + 18} fontSize="13" fontWeight="500" fill="#7A7469">No action</text>
-            <text x={W - m.r - 10} y={ySplit + 18} textAnchor="end" fontSize="13" fontWeight="600" fill="#3B624F">High performer: light check</text>
+            <text x={m.l + 10} y={m.t + 18} fontSize="13" fontWeight="600" fill="#6D4B23">Process issue</text>
+            <text x={W - m.r - 10} y={m.t + 18} textAnchor="end" fontSize="13" fontWeight="600" fill="#9E3451">Conduct review</text>
+            <text x={m.l + 10} y={ySplit + 18} fontSize="13" fontWeight="500" fill="#70745D">No action</text>
+            <text x={W - m.r - 10} y={ySplit + 18} textAnchor="end" fontSize="13" fontWeight="600" fill="#323A16">High performer: light check</text>
 
             {/* Axis labels */}
-            <text x={(m.l + W - m.r) / 2} y={H - 12} textAnchor="middle" fontSize="13" fontWeight="500" fill="#7A7469">
+            <text x={(m.l + W - m.r) / 2} y={H - 12} textAnchor="middle" fontSize="13" fontWeight="500" fill="#535841">
               {view === "fair" ? "Excess attach (controlled z) →" : "Raw attach rate (uncontrolled z) →"}
             </text>
             <text
@@ -163,7 +163,7 @@ export default function Fni({ data, done, markDone }) {
               textAnchor="middle"
               fontSize="13"
               fontWeight="500"
-              fill="#7A7469"
+              fill="#535841"
               transform={`rotate(-90 16 ${(m.t + H - m.b) / 2})`}
             >
               Conduct signals (missing disclosures + cancels) ↑
@@ -191,7 +191,7 @@ export default function Fni({ data, done, markDone }) {
                 >
                   <title>{`${adv.name} (${adv.advisor_id}) · ${adv.store} · Attach ${adv.attach_pct}% vs ${adv.expected_pct}%`}</title>
                   {isSelected && (
-                    <circle cx={0} cy={0} r={11} fill="none" stroke="#1C1B19" strokeWidth="2" />
+                    <circle cx={0} cy={0} r={11} fill="none" stroke="#434D20" strokeWidth="2" />
                   )}
                   {xRaw >= 3 && yRaw >= 2.5 ? (
                     <rect
@@ -221,7 +221,7 @@ export default function Fni({ data, done, markDone }) {
                       textAnchor={off.anchor}
                       fontSize="13"
                       fontWeight={isSelected ? "700" : "600"}
-                      fill="#1C1B19"
+                      fill="#222614"
                     >
                       {adv.name} ({adv.advisor_id.replace("FA-", "")})
                     </text>

@@ -9,25 +9,25 @@ const SEGMENT_META = [
   {
     key: "Persuadable",
     label: "Persuadable",
-    color: "#3E6A54",
+    color: "#434D20",
     tip: "Likely to lapse, and the voucher shifts them into returning.",
   },
   {
     key: "Sure thing",
     label: "Sure thing",
-    color: "#1F3A5F",
+    color: "#9FA881",
     tip: "High baseline return — no voucher needed.",
   },
   {
     key: "No measurable effect",
     label: "No measurable effect",
-    color: "#B08455",
+    color: "#F1CFE1",
     tip: "Uncertain treatment effect (95% confidence interval crosses zero).",
   },
   {
     key: "Do not disturb",
     label: "Do not disturb",
-    color: "#A3434F",
+    color: "#E9839D",
     tip: "Upper 95% uplift confidence bound is negative — do not send offers.",
   },
 ];
@@ -105,14 +105,14 @@ export default function Customers({ data, done, markDone }) {
         {
           name: "Uplift model",
           label: "Model",
-          color: "#1F3A5F",
+          color: "#434D20",
           width: 3,
           points: ch.qini_curve.map((x) => ({ x: x.pct_targeted, y: x.model_inc_per_100 })),
         },
         {
           name: "Random (AUUC = 0.00)",
           label: "Random",
-          color: "#E7E1D6",
+          color: "#E5E0DE",
           width: 2,
           dim: true,
           points: ch.qini_curve.map((x) => ({ x: x.pct_targeted, y: x.random_inc_per_100 })),
@@ -124,7 +124,7 @@ export default function Customers({ data, done, markDone }) {
   const curves = curveEntries.map(([name, pts], i) => ({
     name,
     label: i === 0 ? "Standard" : "Extended",
-    color: i === 0 ? "#1F3A5F" : "#B08455",
+    color: i === 0 ? "#434D20" : "#E9839D",
     width: 3,
     points: pts.map((q) => ({ x: q.month, y: q.still_with_us })),
   }));

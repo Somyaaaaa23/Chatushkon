@@ -16,44 +16,54 @@ HARD RULES FOR ARC PULSE UI:
 */
 
 :root {
-  /* Chaturkon — Ivory & Ink editorial design system */
-  --background: #F8F5EF;
+  /* Chaturkon — Peony, Blush, Ivory, Sage & Evergreen Design System */
+  --ivory: #F4F3F1;
+  --blush: #F1CFE1;
+  --peony: #E9839D;
+  --sage: #9FA881;
+  --evergreen: #434D20;
+
+  --background: #F4F3F1;
   --bg: var(--background);
+  --bg-gradient: linear-gradient(138deg, #FAF9F7 0%, #F4F3F1 38%, #F7DFEB 80%, #F1CFE1 100%);
   --surface: #FFFFFF;
-  --surface-secondary: #F2EEE6;
+  --surface-secondary: #F4F3F1;
   --surface-muted: var(--surface-secondary);
-  --surface-elevated: #FFFEFB;
-  --surface-glass: rgba(255, 254, 251, 0.88);
+  --surface-elevated: #FCFBF9;
+  --surface-glass: rgba(252, 251, 249, 0.84);
 
-  --primary: #1F3A5F;
-  --primary-hover: #152A47;
-  --primary-soft: #E7ECF3;
+  --primary: #434D20;
+  --primary-hover: #323A16;
+  --primary-soft: #EEF1E6;
 
-  --accent: #B08455;
-  --accent-soft: #F3EADF;
+  --accent: #9FA881;
+  --accent-soft: #EBF0DF;
 
-  --highlight: #D8CDA4;
-  --highlight-soft: #F3EFE1;
+  --highlight: #F1CFE1;
+  --highlight-soft: #FAF1F6;
 
-  --text-primary: #1C1B19;
-  --text-secondary: #5B574F;
-  --text-muted: #7A7469;
+  --peony-ink: #9E3451;
+  --peony-soft: #FCEEF3;
+
+  --text-primary: #222614;
+  --text-secondary: #535841;
+  --text-muted: #70745D;
   --ink: var(--text-primary);
   --ink-2: var(--text-secondary);
 
-  --border: #E7E1D6;
-  --border-strong: #D2CABC;
+  --border: #E5E0DE;
+  --border-strong: #CDC4C7;
 
-  --success: #3E6A54;
-  --success-ink: #2C4F3D;
-  --success-soft: #EAF1EC;
-  --warning: #AF7A30;
-  --warning-ink: #6E4A16;
-  --warning-soft: #FBF3E8;
-  --danger: #A3434F;
-  --danger-ink: #8A2D39;
-  --danger-soft: #F7E9E9;
-  --neutral: #B4AEA3;
+  --success: #7E8A5C;
+  --success-ink: #323A16;
+  --success-soft: #EBF0DF;
+  --warning: #C49368;
+  --warning-ink: #6D4B23;
+  --warning-soft: #FAF1E6;
+  --danger: #E9839D;
+  --danger-ink: #9E3451;
+  --danger-soft: #FCEEF3;
+  --neutral: #B8B3AD;
 
   /* Compatibility aliases for subviews */
   --peer: var(--primary);
@@ -63,10 +73,10 @@ HARD RULES FOR ARC PULSE UI:
   --critical: var(--danger-ink);
   --critical-soft: var(--danger-soft);
   --insuff-bg: repeating-linear-gradient(-45deg,
-      #F4F0E9,
-      #F4F0E9 5px,
-      #E3DCCF 5px,
-      #E3DCCF 10px);
+      #F4F3F1,
+      #F4F3F1 5px,
+      #EAE2E6 5px,
+      #EAE2E6 10px);
   --line: var(--border);
   --line-2: var(--border-strong);
   --ink-3: var(--text-muted);
@@ -79,20 +89,20 @@ HARD RULES FOR ARC PULSE UI:
   --peri-700: var(--primary-hover);
   --peri-500: var(--primary);
   --peri-100: var(--primary-soft);
-  --peri-50: #F0F3F8;
+  --peri-50: #F2F4EC;
   --rust-600: var(--danger-ink);
   --rust-50: var(--danger-soft);
   --focus: var(--primary);
-  --shadow-ambient: 0 2px 12px rgba(28, 27, 25, 0.04);
-  --shadow-pop: 0 12px 32px rgba(28, 27, 25, 0.12);
+  --shadow-ambient: 0 2px 12px rgba(34, 38, 20, 0.04);
+  --shadow-pop: 0 12px 32px rgba(34, 38, 20, 0.12);
 
   /* Typography */
   /* Editorial trio: Playfair Display (headlines & figures), Times New Roman (reading text),
-     Pinyon Script (a single calligraphic accent: brand + section signatures, never body copy). */
+     Cormorant Garamond 600 upright (brand + section signatures, never italic for UI titles). */
   --font-display: "Playfair Display", "Times New Roman", Georgia, serif;
   --font-sans: "Times New Roman", "Tinos", Times, Georgia, serif;
   --font-serif: var(--font-sans);
-  --font-script: "Pinyon Script", "Snell Roundhand", "Apple Chancery", cursive;
+  --font-script: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-mono: "Times New Roman", "Tinos", Times, serif;
 
   /* Spacing scale */
@@ -120,7 +130,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -571,21 +582,21 @@ a:hover {
 }
 
 .tier-proven {
-  background: var(--success-soft);
-  color: var(--success-ink);
-  border: 1px solid #B9CFC1;
+  background: var(--evergreen);
+  color: #FAF9F7;
+  border: 1px solid var(--evergreen);
 }
 
 .tier-estimate {
-  background: var(--primary-soft);
-  color: var(--primary-hover);
-  border: 1px solid #C5D0E0;
+  background: var(--ivory);
+  color: var(--evergreen);
+  border: 1px solid var(--sage);
 }
 
 .tier-exposure {
-  background: var(--danger-soft);
-  color: var(--danger-ink);
-  border: 1px solid #E2BDBF;
+  background: var(--peony-soft);
+  color: var(--peony-ink);
+  border: 1px solid var(--peony);
 }
 
 /* StatStrip (max 3 headline numbers) */
@@ -2722,7 +2733,8 @@ a:hover {
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--background);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
   transition: grid-template-columns 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3278,7 +3290,7 @@ a:hover {
 .cc-constellation-stage {
   position: relative;
   margin-top: 14px;
-  background: var(--background);
+  background: rgba(244, 243, 241, 0.55);
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
@@ -3806,7 +3818,7 @@ a:hover {
 .cc-mini-track {
   height: 5px;
   border-radius: 3px;
-  background: #EAE4DA;
+  background: #EAE3E4;
   overflow: hidden;
 }
 
@@ -4024,17 +4036,17 @@ a:hover {
    One typographic voice across every screen:
    · Playfair Display  → page titles, section titles, headline figures
    · Times New Roman   → all reading text, tables, controls
-   · Pinyon Script     → one calligraphic signature per section (kickers, brand)
+   · Cormorant Garamond → SemiBold 600 upright signature per section (kickers, brand)
    Rhythm: 8px grid · hairline rules instead of boxes-in-boxes · one accent (ink navy).
    ===================================================================== */
 
 :root {
-  --r-card: 6px;
-  --r-ctrl: 4px;
-  --r-pill: 3px;
-  --rule: #E7E1D6;
-  --brass: #A67C4E;
-  --shadow-ambient: 0 1px 0 rgba(28, 27, 25, 0.03);
+  --r-card: 8px;
+  --r-ctrl: 6px;
+  --r-pill: 4px;
+  --rule: #E4DFDB;
+  --brass: var(--peony-ink);
+  --shadow-ambient: 0 1px 0 rgba(34, 38, 20, 0.03);
 }
 
 html,
@@ -4092,14 +4104,15 @@ body {
   color: var(--text-secondary);
 }
 
-/* Script signature above section titles */
+/* Upright editorial signature above section titles */
 .exec-kicker,
 .cc-kicker {
   font-family: var(--font-script);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.1;
+  letter-spacing: -0.005em;
   text-transform: none;
   color: var(--brass);
   display: block;
@@ -4151,7 +4164,8 @@ body {
 }
 
 .left-sidebar {
-  background: var(--background);
+  background: rgba(250, 248, 246, 0.72);
+  backdrop-filter: blur(14px);
   padding: 22px 16px;
   gap: 22px;
 }
@@ -4166,10 +4180,11 @@ body {
 
 .brand-name {
   font-family: var(--font-script);
-  font-size: 30px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
+  font-size: 24px;
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
   color: var(--text-primary);
 }
 
@@ -4241,8 +4256,8 @@ body {
 }
 
 .exec-header {
-  background: rgba(248, 245, 239, 0.94);
-  backdrop-filter: blur(8px);
+  background: rgba(251, 246, 248, 0.78);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--rule);
   padding: 20px 40px 18px;
 }

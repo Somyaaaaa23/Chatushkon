@@ -1,5 +1,5 @@
 """
-ARC Pulse API.
+Chaturkon API (formerly ARC Pulse prototype backend).
 
 Addresses Engineering & Product gaps G23–G27, G32:
 - Serves pulse.json and dts_model.json directly from `artifacts/` (never relies on pipeline writing into web/dist).
@@ -44,9 +44,9 @@ ALLOWED_ROLES = {"admin", "manager", "advisor"}
 API_KEY = os.environ.get("ARC_PULSE_API_KEY", "")
 
 app = FastAPI(
-    title="ARC Pulse API",
+    title="Chaturkon API",
     version="0.2.0",
-    description="Predict → Explain → Recommend beside Tekion ARC. Validated against Dataset C.",
+    description="Observe. Understand. Decide. Act. — Validated dealership intelligence beside Tekion ARC (Dataset C).",
 )
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
